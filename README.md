@@ -1,6 +1,6 @@
 # 快开式压力容器理论考试题库系统
 
-> 在线演示: [点击访问](https://你的用户名.github.io/仓库名/)
+> 在线演示: [点击访问](https://0x-hewm.github.io/quick-opening-pressure-vessel-question-bank/)
 
 ## 📚 项目简介
 
@@ -20,21 +20,21 @@
 
 ### 在线使用
 
-直接访问: https://你的用户名.github.io/仓库名/
+直接访问: https://0x-hewm.github.io/quick-opening-pressure-vessel-question-bank
 
 ### 本地运行
 
 #### 方法1: 直接打开
 ```bash
-git clone https://github.com/你的用户名/仓库名.git
-cd 仓库名
+git clone https://github.com/0x-hewm/quick-opening-pressure-vessel-question-bank.git
+cd quick-opening-pressure-vessel-question-bank
 open index.html  # macOS / 或直接双击文件
 ```
 
 #### 方法2: 本地服务器(推荐)
 ```bash
-git clone https://github.com/你的用户名/仓库名.git
-cd 仓库名
+git clone https://github.com/0x-hewm/quick-opening-pressure-vessel-question-bank.git
+cd quick-opening-pressure-vessel-question-bank
 python3 -m http.server 8000
 # 访问 http://localhost:8000
 ```
@@ -156,25 +156,6 @@ npx http-server . -p 8000
 }
 ```
 
-### 部署到 GitHub Pages
-
-详见 [DEPLOYMENT.md](./DEPLOYMENT.md) 完整部署指南。
-
-快速步骤:
-```bash
-# 1. 创建仓库并推送代码
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/你的用户名/仓库名.git
-git push -u origin main
-
-# 2. GitHub 仓库设置
-Settings > Pages > Source: main 分支 > Folder: / (root)
-
-# 3. 访问
-https://你的用户名.github.io/仓库名/
-```
 
 ## 📊 数据统计
 
@@ -216,8 +197,8 @@ https://你的用户名.github.io/仓库名/
 
 ## 📮 联系方式
 
-- 问题反馈: [GitHub Issues](https://github.com/你的用户名/仓库名/issues)
-- 功能建议: [GitHub Discussions](https://github.com/你的用户名/仓库名/discussions)
+- 问题反馈: [GitHub Issues](https://github.com/0x-hewm/quick-opening-pressure-vessel-question-bank/issues)
+- 功能建议: [GitHub Discussions](https://github.com/0x-hewm/quick-opening-pressure-vessel-question-bank/discussions)
 
 ---
 
