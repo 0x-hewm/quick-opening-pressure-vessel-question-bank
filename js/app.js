@@ -79,6 +79,7 @@ const App = {
     this.on('btn-cancel-settings', 'click', () => this.showPage('home'));
     this.on('toggle-advanced', 'click', () => this.toggleAdvancedSettings());
     this.on('input-total-questions', 'input', (e) => this.onTotalQuestionsChange(e));
+    this.on('input-total-questions', 'blur', (e) => this.onTotalQuestionsBlur(e));
     
     // 答题页按钮
     this.on('btn-prev-question', 'click', () => this.prevQuestion());
@@ -253,6 +254,7 @@ const App = {
     const inputs = container.querySelectorAll('.chapter-count-input');
     inputs.forEach(input => {
       input.addEventListener('input', () => this.onChapterCountChange());
+      input.addEventListener('blur', (e) => this.onChapterCountBlur(e));
     });
   },
 
@@ -260,20 +262,57 @@ const App = {
    * 总题数变化
    */
   onTotalQuestionsChange(e) {
-    const value = parseInt(e.target.value) || 0;
+    const value = e.target.value.trim();
+    
+    // 允许空值，用户可能正在清空重新输入
+    if (value === '') {
+      return;
+    }
+    
+    const numValue = parseInt(value);
     const maxValue = QuestionBank.data.total;
     
-    if (value > maxValue) {
-      e.target.value = maxValue;
-      this.settings.totalQuestions = maxValue;
-    } else if (value < 1) {
+    // 只验证范围，不强制修改值
+    if (!isNaN(numValue)) {
+      if (numValue > maxValue) {
+        e.target.value = maxValue;
+        this.settings.totalQuestions = maxValue;
+      } else if (numValue >= 1) {
+        this.settings.totalQuestions = numValue;
+      }
+      
+      // 更新高级设置（仅当高级设置处于收起状态或刚打开时才重新渲染）
+      const content = document.getElementById('advanced-settings-content');
+      const isVisible = content && content.style.display === 'block';
+      
+      if (isVisible && !this.isManuallyEditingDistribution) {
+        this.renderAdvancedSettings();
+      }
+    }
+  },
+
+  /**
+   * 总题数失去焦点时验证
+   */
+  onTotalQuestionsBlur(e) {
+    const value = e.target.value.trim();
+    const maxValue = QuestionBank.data.total;
+    
+    // 如果为空或无效，恢复为最小值1
+    if (value === '' || isNaN(parseInt(value)) || parseInt(value) < 1) {
       e.target.value = 1;
       this.settings.totalQuestions = 1;
     } else {
-      this.settings.totalQuestions = value;
+      const numValue = parseInt(value);
+      if (numValue > maxValue) {
+        e.target.value = maxValue;
+        this.settings.totalQuestions = maxValue;
+      } else {
+        this.settings.totalQuestions = numValue;
+      }
     }
     
-    // 更新高级设置（仅当高级设置处于收起状态或刚打开时才重新渲染）
+    // 失去焦点时更新高级设置
     const content = document.getElementById('advanced-settings-content');
     const isVisible = content && content.style.display === 'block';
     
@@ -293,14 +332,22 @@ const App = {
     let total = 0;
     
     inputs.forEach(input => {
-      const value = parseInt(input.value) || 0;
-      const max = parseInt(input.max) || 0;
+      const value = input.value.trim();
       
-      if (value > max) {
-        input.value = max;
+      // 允许空值
+      if (value === '') {
+        return;
       }
       
-      total += parseInt(input.value) || 0;
+      const numValue = parseInt(value);
+      const max = parseInt(input.max) || 0;
+      
+      if (!isNaN(numValue) && numValue > max) {
+        input.value = max;
+        total += max;
+      } else if (!isNaN(numValue) && numValue >= 0) {
+        total += numValue;
+      }
     });
     
     // 更新显示
@@ -315,6 +362,27 @@ const App = {
       inputTotal.value = total;
       this.settings.totalQuestions = total;
     }
+  },
+
+  /**
+   * 章节输入框失去焦点时验证
+   */
+  onChapterCountBlur(e) {
+    const value = e.target.value.trim();
+    const max = parseInt(e.target.max) || 0;
+    
+    // 如果为空或无效，设为0
+    if (value === '' || isNaN(parseInt(value)) || parseInt(value) < 0) {
+      e.target.value = 0;
+    } else {
+      const numValue = parseInt(value);
+      if (numValue > max) {
+        e.target.value = max;
+      }
+    }
+    
+    // 重新计算总数
+    this.onChapterCountChange();
   },
 
   /**

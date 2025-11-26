@@ -123,35 +123,8 @@ const QuestionBank = {
       return [];
     }
     
-    // 计算每个章节应该抽取的题目数
-    const totalQuestions = this.data.total;
-    const distribution = this.chapters.map(chapter => {
-      const ratio = chapter.total / totalQuestions;
-      const count = Math.round(totalCount * ratio);
-      return {
-        name: chapter.name,
-        count: Math.min(count, chapter.total) // 不超过章节总数
-      };
-    });
-    
-    // 调整总数 (因为四舍五入可能导致总数不准确)
-    let actualTotal = distribution.reduce((sum, item) => sum + item.count, 0);
-    let diff = totalCount - actualTotal;
-    
-    // 如果差值不为0,调整最大章节的数量
-    if (diff !== 0) {
-      const largestChapter = distribution.reduce((max, item) => 
-        item.count > max.count ? item : max
-      );
-      
-      const chapter = this.chapters.find(c => c.name === largestChapter.name);
-      const maxCount = chapter.total;
-      
-      largestChapter.count = Math.min(
-        Math.max(0, largestChapter.count + diff),
-        maxCount
-      );
-    }
+    // 使用 getDefaultDistribution 获取分配方案（已经处理了总数对齐）
+    const distribution = this.getDefaultDistribution(totalCount);
     
     return this.selectQuestionsByDistribution(distribution);
   },
@@ -167,7 +140,7 @@ const QuestionBank = {
     }
     
     const totalQuestions = this.data.total;
-    return this.chapters.map(chapter => {
+    const distribution = this.chapters.map(chapter => {
       const ratio = chapter.total / totalQuestions;
       const count = Math.round(totalCount * ratio);
       return {
@@ -176,6 +149,39 @@ const QuestionBank = {
         maxCount: chapter.total
       };
     });
+    
+    // 调整总数，确保各章节题数之和等于总题数
+    let actualTotal = distribution.reduce((sum, item) => sum + item.count, 0);
+    let diff = totalCount - actualTotal;
+    
+    // 如果有差异，从题目最多的章节开始调整
+    if (diff !== 0) {
+      // 按章节题目总数降序排序，优先调整题目多的章节
+      const sortedIndices = distribution
+        .map((item, index) => ({ index, maxCount: item.maxCount }))
+        .sort((a, b) => b.maxCount - a.maxCount);
+      
+      for (const { index } of sortedIndices) {
+        if (diff === 0) break;
+        
+        const item = distribution[index];
+        if (diff > 0) {
+          // 需要增加题数
+          const canAdd = item.maxCount - item.count;
+          const addCount = Math.min(diff, canAdd);
+          item.count += addCount;
+          diff -= addCount;
+        } else {
+          // 需要减少题数
+          const canSubtract = item.count;
+          const subtractCount = Math.min(-diff, canSubtract);
+          item.count -= subtractCount;
+          diff += subtractCount;
+        }
+      }
+    }
+    
+    return distribution;
   },
 
   /**
