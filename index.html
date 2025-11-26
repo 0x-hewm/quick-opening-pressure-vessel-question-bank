@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="快开式压力容器理论考试题库系统">
+  <meta name="keywords" content="压力容器,考试,题库">
+  <title>快开式压力容器理论考试</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  
+  <!-- 首页 -->
+  <div id="page-home" class="page active">
+    <div class="container">
+      <h1 class="home-title">快开式压力容器理论考试</h1>
+      <p class="home-subtitle">2025完整版</p>
+      
+      <div class="home-buttons">
+        <button id="btn-start-exam" class="btn btn-large">开始考试</button>
+        <button id="btn-settings" class="btn btn-large">⚙️ 设置</button>
+      </div>
+      
+      <div id="home-stats"></div>
+    </div>
+  </div>
+
+  <!-- 设置页 -->
+  <div id="page-settings" class="page">
+    <div class="page-header">
+      <button id="btn-cancel-settings" class="btn btn-secondary">← 返回</button>
+      <div class="page-title">考试设置</div>
+      <div style="width: 60px;"></div>
+    </div>
+    
+    <div class="page-content">
+      <div class="settings-section">
+        <h3 class="settings-title">基础设置</h3>
+        
+        <div class="settings-item">
+          <label class="settings-label" for="input-total-questions">总题数 (1-586)</label>
+          <input type="number" 
+                 id="input-total-questions" 
+                 class="settings-input" 
+                 min="1" 
+                 max="586" 
+                 value="50">
+        </div>
+        
+        <button id="toggle-advanced" class="btn btn-secondary">
+          展开高级设置 ▼
+        </button>
+        
+        <div id="advanced-settings-content"></div>
+      </div>
+      
+      <div class="settings-buttons">
+        <button id="btn-save-settings" class="btn btn-primary btn-block">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="page-exam" class="page">
+    <div class="page-header">
+      <button id="btn-show-sheet" class="btn btn-secondary">答题卡</button>
+      <div id="question-number" class="page-title">题目 1/50</div>
+      <button id="btn-submit-exam" class="btn btn-danger">交卷</button>
+    </div>
+    
+    <div class="page-content">
+      <div class="progress-container">
+        <div id="progress-bar" style="width: 0%;"></div>
+      </div>
+      
+      <div id="exam-content">
+        <div class="question-card">
+          <div id="question-chapter"></div>
+          <div id="question-content"></div>
+          <div id="question-options"></div>
+        </div>
+        
+        <div class="exam-controls">
+          <button id="btn-prev-question" class="btn btn-secondary">上一题</button>
+          <button id="btn-next-question" class="btn btn-primary">下一题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 答题卡页 -->
+  <div id="page-sheet" class="page">
+    <div class="page-header">
+      <button id="btn-back-to-exam" class="btn btn-secondary">← 返回</button>
+      <div class="page-title">答题卡</div>
+      <div style="width: 60px;"></div>
+    </div>
+    
+    <div class="page-content">
+      <div id="sheet-stats"></div>
+      
+      <div id="answer-sheet"></div>
+      
+      <div class="sheet-legend">
+        <div class="legend-item">
+          <div class="legend-color answered"></div>
+          <span>已答</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color unanswered"></div>
+          <span>未答</span>
+        </div>
+      </div>
+      
+      <div class="sheet-buttons">
+        <button id="btn-back-to-exam-2" class="btn btn-secondary" onclick="App.showPage('exam')">继续答题</button>
+        <button id="btn-confirm-submit" class="btn btn-success">确认交卷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成绩页 -->
+  <div id="page-result" class="page">
+    <div class="page-header">
+      <div style="width: 60px;"></div>
+      <div class="page-title">考试成绩</div>
+      <div style="width: 60px;"></div>
+    </div>
+    
+    <div class="page-content">
+      <div class="result-container">
+        <div class="result-score-container">
+          <div class="result-score-label">🎉 你的成绩</div>
+          <div id="result-score">0</div>
+        </div>
+        
+        <div id="result-stats"></div>
+        
+        <div id="chapter-stats"></div>
+        
+        <div class="result-buttons">
+          <button id="btn-view-errors" class="btn btn-warning btn-block">查看错题</button>
+          <button id="btn-restart-exam" class="btn btn-primary btn-block">重新开始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 错题页 -->
+  <div id="page-errors" class="page">
+    <div class="page-header">
+      <button id="btn-back-to-result" class="btn btn-secondary">← 返回</button>
+      <div id="error-number" class="page-title">错题 1/10</div>
+      <div style="width: 60px;"></div>
+    </div>
+    
+    <div class="page-content">
+      <div class="error-card">
+        <div id="error-chapter"></div>
+        <div id="error-question"></div>
+        <div id="error-options"></div>
+        <div id="error-answer"></div>
+      </div>
+      
+      <div class="exam-controls">
+        <button id="btn-prev-error" class="btn btn-secondary">上一题</button>
+        <button id="btn-next-error" class="btn btn-primary">下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加载提示 -->
+  <div id="loading" style="display: none;">
+    <div class="loading-spinner"></div>
+    <div id="loading-text">加载中...</div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast"></div>
+
+  <!-- JavaScript -->
+  <script src="./js/utils.js"></script>
+  <script src="./js/question-bank.js"></script>
+  <script src="./js/exam.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
