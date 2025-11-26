@@ -11,7 +11,8 @@ const App = {
   settings: {
     totalQuestions: 50,
     useCustomDistribution: false,
-    distribution: []
+    distribution: [],
+    feedbackMode: 'deferred' // 'instant'=练习模式(即时反馈), 'deferred'=考试模式(延迟反馈)
   },
   
   // 触摸事件相关
@@ -206,6 +207,12 @@ const App = {
     if (inputTotal) {
       inputTotal.value = this.settings.totalQuestions;
     }
+    
+    // 渲染答题模式
+    const modeRadios = document.querySelectorAll('input[name="feedback-mode"]');
+    modeRadios.forEach(radio => {
+      radio.checked = (radio.value === this.settings.feedbackMode);
+    });
     
     // 渲染高级设置
     this.renderAdvancedSettings();
@@ -409,6 +416,12 @@ const App = {
    * 保存设置
    */
   saveSettings() {
+    // 保存答题模式
+    const selectedMode = document.querySelector('input[name="feedback-mode"]:checked');
+    if (selectedMode) {
+      this.settings.feedbackMode = selectedMode.value;
+    }
+    
     // 保存章节分配
     if (this.settings.useCustomDistribution) {
       const inputs = document.querySelectorAll('.chapter-count-input');
@@ -441,7 +454,8 @@ const App = {
       this.settings = {
         totalQuestions: 50,
         useCustomDistribution: false,
-        distribution: []
+        distribution: [],
+        feedbackMode: 'deferred'
       };
     }
   },
@@ -517,6 +531,18 @@ const App = {
       optionsEl.innerHTML = html;
     }
     
+    // 处理即时反馈显示
+    const feedbackEl = document.getElementById('instant-feedback');
+    if (feedbackEl) {
+      if (this.settings.feedbackMode === 'instant' && currentAnswer) {
+        // 练习模式且已作答：显示反馈
+        this.showInstantFeedback(currentAnswer);
+      } else {
+        // 考试模式或未作答：隐藏反馈
+        feedbackEl.style.display = 'none';
+      }
+    }
+    
     // 更新按钮状态
     const btnPrev = document.getElementById('btn-prev-question');
     const btnNext = document.getElementById('btn-next-question');
@@ -528,10 +554,12 @@ const App = {
     if (btnNext) {
       if (Exam.currentIndex === Exam.paper.length - 1) {
         btnNext.textContent = '交卷';
-        btnNext.onclick = () => this.showSubmitConfirm();
+        btnNext.classList.add('btn-danger');
+        btnNext.classList.remove('btn-primary');
       } else {
         btnNext.textContent = '下一题';
-        btnNext.onclick = () => this.nextQuestion();
+        btnNext.classList.add('btn-primary');
+        btnNext.classList.remove('btn-danger');
       }
     }
   },
@@ -553,11 +581,64 @@ const App = {
       }
     });
     
+    // 练习模式：立即显示反馈
+    if (this.settings.feedbackMode === 'instant') {
+      this.showInstantFeedback(answer);
+    }
+    
     // 更新进度条
     const progress = Exam.getProgress();
     const progressBar = document.getElementById('progress-bar');
     if (progressBar) {
       progressBar.style.width = progress.percentage + '%';
+    }
+  },
+
+  /**
+   * 显示即时反馈（练习模式）
+   */
+  showInstantFeedback(userAnswer) {
+    const question = Exam.getCurrentQuestion();
+    if (!question) return;
+    
+    const isCorrect = userAnswer === question.answer;
+    const feedbackEl = document.getElementById('instant-feedback');
+    
+    if (!feedbackEl) return;
+    
+    // 标记选项的正确/错误状态
+    const options = document.querySelectorAll('.option');
+    options.forEach(option => {
+      const input = option.querySelector('input');
+      const value = input.value;
+      
+      // 移除旧的class
+      option.classList.remove('correct', 'wrong');
+      
+      // 如果是正确答案，标记为绿色
+      if (value === question.answer) {
+        option.classList.add('correct');
+      }
+      // 如果是用户选择的错误答案，标记为红色
+      else if (value === userAnswer && !isCorrect) {
+        option.classList.add('wrong');
+      }
+    });
+    
+    // 显示反馈信息
+    feedbackEl.style.display = 'block';
+    feedbackEl.className = 'instant-feedback ' + (isCorrect ? 'correct' : 'wrong');
+    
+    if (isCorrect) {
+      feedbackEl.innerHTML = `
+        <div><span class="feedback-icon">✓</span> 回答正确！</div>
+      `;
+    } else {
+      const correctOption = question.options[question.answer];
+      feedbackEl.innerHTML = `
+        <div><span class="feedback-icon">✗</span> 回答错误！</div>
+        <div class="correct-answer">正确答案：${question.answer}. ${correctOption}</div>
+      `;
     }
   },
 
@@ -574,7 +655,10 @@ const App = {
    * 下一题
    */
   nextQuestion() {
-    if (Exam.nextQuestion()) {
+    // 如果是最后一题，显示交卷确认
+    if (Exam.currentIndex === Exam.paper.length - 1) {
+      this.showSubmitConfirm();
+    } else if (Exam.nextQuestion()) {
       this.renderExamPage();
     }
   },
@@ -590,7 +674,15 @@ const App = {
       let html = '<div class="sheet-grid">';
       
       sheet.forEach(item => {
-        const className = item.answered ? 'answered' : 'unanswered';
+        let className = item.answered ? 'answered' : 'unanswered';
+        
+        // 练习模式：显示对错标记
+        if (this.settings.feedbackMode === 'instant' && item.answered) {
+          const question = Exam.paper[item.index];
+          const isCorrect = item.answer === question.answer;
+          className = isCorrect ? 'correct' : 'wrong';
+        }
+        
         html += `
           <div class="sheet-item ${className}" 
                onclick="App.goToQuestionFromSheet(${item.index})">
@@ -607,7 +699,31 @@ const App = {
     const progress = Exam.getProgress();
     const statsEl = document.getElementById('sheet-stats');
     if (statsEl) {
-      statsEl.textContent = `已答: ${progress.answered}/${progress.total}`;
+      if (this.settings.feedbackMode === 'instant') {
+        // 练习模式：显示正确/错误数
+        let correctCount = 0;
+        let wrongCount = 0;
+        
+        sheet.forEach(item => {
+          if (item.answered) {
+            const question = Exam.paper[item.index];
+            if (item.answer === question.answer) {
+              correctCount++;
+            } else {
+              wrongCount++;
+            }
+          }
+        });
+        
+        statsEl.innerHTML = `
+          正确: <span style="color: var(--success-color);">${correctCount}</span> / 
+          错误: <span style="color: var(--danger-color);">${wrongCount}</span> / 
+          未答: ${progress.total - progress.answered}
+        `;
+      } else {
+        // 考试模式：只显示已答/未答
+        statsEl.textContent = `已答: ${progress.answered}/${progress.total}`;
+      }
     }
   },
 

@@ -47,6 +47,20 @@
                  value="50">
         </div>
         
+        <div class="settings-item">
+          <label class="settings-label">答题模式</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="feedback-mode" value="deferred" checked>
+              <span>考试模式（交卷后查看成绩）</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="feedback-mode" value="instant">
+              <span>练习模式（即时反馈对错）</span>
+            </label>
+          </div>
+        </div>
+        
         <button id="toggle-advanced" class="btn btn-secondary">
           展开高级设置 ▼
         </button>
@@ -78,6 +92,7 @@
           <div id="question-chapter"></div>
           <div id="question-content"></div>
           <div id="question-options"></div>
+          <div id="instant-feedback" class="instant-feedback" style="display: none;"></div>
         </div>
         
         <div class="exam-controls">
